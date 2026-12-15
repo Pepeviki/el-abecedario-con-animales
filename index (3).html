@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>ABC con Ñ</title>
+<!-- Nunito es opcional: si no hay conexión se usa la tipografía redondeada de reserva -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Paleta y tipografía ===== */
+:root{
+  --ink:#2A2F6B; --coral:#FF6B6B; --sun:#FFB800; --mint:#1FB88F;
+  --violet:#8B5CF6; --sky:#1E9FE0; --pink:#EC4899;
+  --font:'Nunito','Comic Neue','Arial Rounded MT Bold','Trebuchet MS',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);color:var(--ink);overflow:hidden;
+  background:linear-gradient(#9BE0FF,#E6F8FF 62%,#FFF1B8)}
+button{font-family:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
+
+/* ===== Pantallas ===== */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;padding:16px;overflow:auto}
+.screen.on{display:flex}
+.bar{display:flex;align-items:center;gap:14px}
+.bar .stars{margin-left:auto}
+
+/* Botón redondo de icono (inicio, altavoz, navegación) */
+.rb{width:clamp(56px,7vw,84px);aspect-ratio:1;border-radius:50%;background:#fff;
+  font-size:clamp(26px,4vw,44px);box-shadow:0 6px 0 rgba(42,47,107,.2);transition:transform .12s}
+.rb:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(42,47,107,.2)}
+
+/* ===== Menú principal ===== */
+#menu{align-items:center;justify-content:center;gap:5vh}
+#menu .rb{position:absolute;top:16px;right:16px}
+.logo{display:flex;gap:1.4vw}
+.logo span{width:clamp(60px,10vw,120px);aspect-ratio:1;border-radius:26%;display:grid;place-items:center;
+  font-size:clamp(34px,6.5vw,78px);font-weight:900;color:#fff;background:var(--c);
+  box-shadow:0 8px 0 rgba(42,47,107,.22);
+  animation:hop 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}
+.modes{display:flex;gap:4vw}
+.mode{width:min(34vw,360px);aspect-ratio:1.05;border-radius:12%;color:#fff;font-weight:900;
+  font-size:clamp(22px,3.4vw,40px);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1vh;box-shadow:0 12px 0 rgba(42,47,107,.25);transition:transform .12s}
+.mode:active{transform:translateY(8px);box-shadow:0 4px 0 rgba(42,47,107,.25)}
+.mode .ic{font-size:clamp(64px,13vw,150px);line-height:1}
+
+/* ===== Modo Explorar: cuadrícula ===== */
+.grid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(78px,10vw,132px),1fr));
+  gap:clamp(8px,1.4vw,18px);align-content:center;padding:10px 4px}
+.tile{aspect-ratio:1;border-radius:24%;background:var(--c);color:#fff;font-weight:900;
+  font-size:clamp(32px,5.4vw,70px);box-shadow:0 7px 0 rgba(42,47,107,.22);transition:transform .12s}
+.tile:active{transform:translateY(5px) scale(.96);box-shadow:0 2px 0 rgba(42,47,107,.22)}
+
+/* Tarjeta ampliada */
+.ov{position:fixed;inset:0;background:rgba(42,47,107,.6);display:none;place-items:center;z-index:5;padding:12px}
+.ov.on{display:grid}
+.big{background:#fff;border-radius:44px;width:min(92vw,820px);padding:3vh 3vw;display:grid;
+  grid-template-columns:1fr 1fr;align-items:center;gap:2vw;text-align:center;
+  border:10px solid var(--c);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.big-letter{font-size:clamp(110px,30vh,280px);font-weight:900;color:var(--c);line-height:1}
+.big-emoji{font-size:clamp(90px,25vh,230px);line-height:1;animation:bounce 1.1s ease-in-out infinite}
+.big-word{font-size:clamp(28px,6vh,56px);font-weight:900}
+.nav{grid-column:1/-1;display:flex;justify-content:center;gap:clamp(12px,3vw,32px)}
+
+/* ===== Modo Aventura ===== */
+.stars{background:#fff;border-radius:40px;padding:6px 22px;font-size:clamp(26px,4vw,44px);font-weight:900;
+  box-shadow:0 6px 0 rgba(42,47,107,.2)}
+.stars.pulse{animation:pop .4s}
+.options{flex:1;display:flex;justify-content:center;align-items:center;gap:3vw;flex-wrap:wrap}
+.opt{width:min(24vw,270px);aspect-ratio:1;border-radius:26%;background:var(--c);color:#fff;font-weight:900;
+  font-size:clamp(76px,15vw,170px);box-shadow:0 12px 0 rgba(42,47,107,.25);transition:transform .12s;
+  animation:pop .4s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*.08s)}
+.opt:active{transform:translateY(8px);box-shadow:0 4px 0 rgba(42,47,107,.25)}
+.opt.no{animation:shake .5s}            /* tembleque suave, sin castigo */
+.opt.ok{animation:celebrate .8s;background:var(--mint)}
+.opt.pista{animation:pulse 1s ease-in-out infinite} /* pista tras 2 fallos */
+
+/* ===== Confeti y partículas ===== */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.fx i{position:absolute;left:50%;top:55%;width:14px;height:20px;border-radius:4px;font-style:normal;font-size:30px;
+  animation:burst 1.8s cubic-bezier(.2,.7,.3,1) forwards}
+
+/* ===== Animaciones ===== */
+@keyframes hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-14px) rotate(-4deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3vh)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes celebrate{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(-4deg)}60%{transform:scale(1.1) rotate(4deg)}100%{transform:scale(1.12)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes burst{
+  0%{transform:translate(0,0) rotate(0);opacity:1}
+  40%{transform:translate(calc(var(--x)*.7),var(--y)) rotate(calc(var(--r)*.5))}
+  100%{transform:translate(var(--x),38vh) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+@media (max-width:700px){.big{grid-template-columns:1fr}.modes{flex-direction:column}.mode{width:60vw}}
+</style>
+</head>
+<body>
+
+<!-- Menú principal: solo iconos y botones grandes -->
+<div id="menu" class="screen on">
+  <button class="rb" id="vozMenu" aria-label="Escuchar">🔊</button>
+  <div class="logo" id="logo"></div>
+  <div class="modes">
+    <button class="mode" id="bExp" style="background:var(--mint)" aria-label="Explorar"><span class="ic">🔍</span>Explorar</button>
+    <button class="mode" id="bAv" style="background:var(--coral)" aria-label="Aventura"><span class="ic">🚀</span>Aventura</button>
+  </div>
+</div>
+
+<!-- Modo Explorar -->
+<div id="explorar" class="screen">
+  <div class="bar"><button class="rb" data-home aria-label="Inicio">🏠</button><button class="rb" id="vozExp" aria-label="Repetir instrucción">🔊</button></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- Modo Aventura -->
+<div id="aventura" class="screen">
+  <div class="bar">
+    <button class="rb" data-home aria-label="Inicio">🏠</button>
+    <button class="rb" id="vozAv" aria-label="Repetir instrucción">🔊</button>
+    <div class="stars" id="stars">⭐ 0</div>
+  </div>
+  <div class="options" id="opts"></div>
+</div>
+
+<!-- Tarjeta ampliada del modo Explorar -->
+<div class="ov" id="ov">
+  <div class="big" id="big">
+    <div class="big-letter" id="ovL"></div>
+    <div><div class="big-emoji" id="ovE"></div><div class="big-word" id="ovW"></div></div>
+    <div class="nav">
+      <button class="rb" id="prev" aria-label="Anterior">◀</button>
+      <button class="rb" id="ovV" aria-label="Escuchar">🔊</button>
+      <button class="rb" id="ovX" aria-label="Cerrar">✕</button>
+      <button class="rb" id="next" aria-label="Siguiente">▶</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx" id="fx"></div>
+
+<script>
+/* ============ DATOS ============
+   [letra, nombre de la letra (para la voz), palabra, emoji, sonido] */
+const L = [
+ ["A","a","Abeja","🐝","aaa"],        ["B","be","Ballena","🐳","buh"],
+ ["C","ce","Cangrejo","🦀","kuh"],    ["D","de","Delfín","🐬","duh"],
+ ["E","e","Elefante","🐘","eee"],     ["F","efe","Flamenco","🦩","ffff"],
+ ["G","ge","Gato","🐱","guh"],        ["H","hache","Hormiga","🐜","la hache no suena"],
+ ["I","i","Iguana","🦎","iii"],       ["J","jota","Jirafa","🦒","jjjj"],
+ ["K","ka","Koala","🐨","kuh"],       ["L","ele","León","🦁","llll"],
+ ["M","eme","Mariposa","🦋","mmmm"],  ["N","ene","Nube","☁️","nnnn"],
+ ["Ñ","eñe","Ñandú","🐦","ñññ"],      ["O","o","Oso","🐻","ooo"],
+ ["P","pe","Pato","🦆","puh"],        ["Q","cu","Queso","🧀","kuh"],
+ ["R","erre","Ratón","🐭","rrrr"],    ["S","ese","Sol","☀️","ssss"],
+ ["T","te","Tortuga","🐢","tuh"],     ["U","u","Uvas","🍇","uuu"],
+ ["V","uve","Vaca","🐮","vvvv"],      ["W","uve doble","Waffle","🧇","uh"],
+ ["X","equis","Xilófono","🎶","ks"],  ["Y","ye","Yoyó","🪀","yyyy"],
+ ["Z","zeta","Zorro","🦊","zzzz"]
+];
+const COL = ["#FF6B6B","#FFB800","#1FB88F","#8B5CF6","#1E9FE0","#EC4899"]; // colores de tarjetas
+const col = i => COL[i % COL.length];
+const rand = n => Math.floor(Math.random()*n);
+const $ = id => document.getElementById(id);
+
+/* ============ VOZ (speechSynthesis, es-ES) ============ */
+let voz = null;
+function cargarVoz(){
+  const v = speechSynthesis.getVoices();
+  voz = v.find(x=>x.lang==='es-ES') || v.find(x=>x.lang.startsWith('es')) || null;
+}
+if ('speechSynthesis' in window){ cargarVoz(); speechSynthesis.onvoiceschanged = cargarVoz; }
+
+// Dice una frase o una lista de frases seguidas (cancela lo que se estuviera diciendo)
+function hablar(frases){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  [].concat(frases).forEach(t=>{
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang='es-ES'; if (voz) u.voice=voz;
+    u.rate=.8; u.pitch=1.15;       // más lenta y amable para niños
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ============ EFECTOS (Web Audio API, sin archivos) ============ */
+let ac;
+function audio(){
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  if (ac.state==='suspended') ac.resume();
+  return ac;
+}
+function nota(f,t,d,tipo='triangle',v=.15){
+  const a=audio(), o=a.createOscillator(), g=a.createGain(), s=a.currentTime+t;
+  o.type=tipo; o.frequency.value=f;
+  g.gain.setValueAtTime(0,s);
+  g.gain.linearRampToValueAtTime(v,s+.02);
+  g.gain.exponentialRampToValueAtTime(.001,s+d);
+  o.connect(g).connect(a.destination); o.start(s); o.stop(s+d+.05);
+}
+const sonidoTap  = () => nota(660,0,.12,'triangle',.1);
+const sonidoOk   = () => [523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.09,.35)); // arpegio alegre
+const sonidoSuave= () => { nota(330,0,.25,'sine',.07); nota(262,.14,.3,'sine',.07); } // nada brusco
+
+/* ============ CONFETI Y ESTRELLAS ============ */
+function confeti(n=40){
+  const fx=$('fx');
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i'), estrella=Math.random()<.35;
+    if(estrella) p.textContent='⭐'; else p.style.background=COL[i%COL.length];
+    p.style.setProperty('--x',((Math.random()-.5)*90)+'vw');
+    p.style.setProperty('--y',(-25-Math.random()*45)+'vh');
+    p.style.setProperty('--r',(Math.random()*720-360)+'deg');
+    p.style.animationDelay=(Math.random()*.2)+'s';
+    fx.appendChild(p); setTimeout(()=>p.remove(),2200);
+  }
+}
+
+/* ============ NAVEGACIÓN ENTRE PANTALLAS ============ */
+function ir(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('ov').classList.remove('on');
+  if(id==='explorar') hablar('Toca una letra para conocerla');
+  if(id==='aventura'){ estrellas=0; ultimo=-1; actualizaEstrellas(); ronda(); }
+  if(id==='menu') hablar('Elige un juego');
+}
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{sonidoTap();ir('menu')});
+$('bExp').onclick=()=>{sonidoTap();ir('explorar')};
+$('bAv').onclick =()=>{sonidoTap();ir('aventura')};
+$('vozMenu').onclick=()=>{sonidoTap();hablar('Elige un juego: explorar o aventura')};
+$('vozExp').onclick =()=>{sonidoTap();hablar('Toca una letra para conocerla')};
+
+// Logotipo con letras que saltan
+['A','B','C','Ñ'].forEach((c,i)=>{
+  const s=document.createElement('span'); s.textContent=c;
+  s.style.setProperty('--c',col(i)); s.style.setProperty('--i',i); $('logo').appendChild(s);
+});
+
+/* ============ MODO EXPLORAR ============ */
+let actual=0;
+L.forEach((d,i)=>{
+  const b=document.createElement('button'); b.className='tile';
+  b.textContent=d[0]+d[0].toLowerCase(); b.style.setProperty('--c',col(i));
+  b.setAttribute('aria-label','Letra '+d[1]);
+  b.onclick=()=>{sonidoTap();abrir(i)};
+  $('grid').appendChild(b);
+});
+function abrir(i){
+  actual=(i+L.length)%L.length;
+  const [l,nombre,palabra,emoji]=L[actual];
+  $('big').style.setProperty('--c',col(actual));
+  $('ovL').textContent=l+l.toLowerCase(); $('ovE').textContent=emoji; $('ovW').textContent=palabra;
+  $('ov').classList.add('on');
+  decir();
+}
+// Nombre de la letra, su sonido y la palabra asociada
+function decir(){
+  const [l,nombre,palabra,,sonido]=L[actual];
+  hablar([nombre, sonido, `${l} de ${palabra}`]);
+}
+$('ovV').onclick=()=>{sonidoTap();decir()};
+$('ovX').onclick=()=>{sonidoTap();$('ov').classList.remove('on')};
+$('prev').onclick=()=>{sonidoTap();abrir(actual-1)};
+$('next').onclick=()=>{sonidoTap();abrir(actual+1)};
+$('ov').onclick=e=>{ if(e.target.id==='ov') $('ov').classList.remove('on'); };
+
+/* ============ MODO AVENTURA ============ */
+let estrellas=0, objetivo=0, ultimo=-1, fallos=0, bloqueo=false;
+const felicitaciones=['¡Muy bien!','¡Genial!','¡Bravo!','¡Lo lograste!'];
+
+function actualizaEstrellas(){
+  const e=$('stars'); e.textContent='⭐ '+estrellas;
+  e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse');
+}
+function pedir(){ hablar(`¿Dónde está la letra ${L[objetivo][1]}?`); }
+$('vozAv').onclick=()=>{sonidoTap();pedir()};
+
+function ronda(){
+  bloqueo=false; fallos=0;
+  do{ objetivo=rand(L.length) }while(objetivo===ultimo);
+  ultimo=objetivo;
+  // 3 opciones al empezar; 4 cuando ya lleva 5 estrellas
+  const n = estrellas>=5 ? 4 : 3, ids=[objetivo];
+  while(ids.length<n){ const j=rand(L.length); if(!ids.includes(j)) ids.push(j); }
+  ids.sort(()=>Math.random()-.5);
+  const cont=$('opts'); cont.innerHTML='';
+  ids.forEach((id,k)=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=L[id][0];
+    b.style.setProperty('--c',col(id+k)); b.style.setProperty('--i',k);
+    b.onclick=()=>elegir(b,id);
+    cont.appendChild(b);
+  });
+  setTimeout(pedir,400);
+}
+function elegir(b,id){
+  if(bloqueo) return;
+  if(id===objetivo){                       // ACIERTO
+    bloqueo=true; b.classList.add('ok');
+    sonidoOk(); confeti(estrellas%5===4?90:40);
+    estrellas++; actualizaEstrellas();
+    hablar(felicitaciones[rand(felicitaciones.length)]);
+    setTimeout(ronda,2300);
+  }else{                                   // FALLO: sin penalización
+    fallos++; sonidoSuave();
+    b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+    hablar('¡Casi! Inténtalo otra vez');
+    if(fallos>=2){                         // ayuda: la correcta "late"
+      [...$('opts').children].find(x=>x.textContent===L[objetivo][0]).classList.add('pista');
+    }
+  }
+}
+</script>
+</body>
+</html>
