@@ -165,7 +165,7 @@ const col = i => COL[i % COL.length];
 const rand = n => Math.floor(Math.random()*n);
 const $ = id => document.getElementById(id);
 
-/* ============ VOZ (speechSynthesis, es-ES) ============ */
+/* ============ VOZ (window.speechSynthesis.cancel();, es-ES) ============ */
 let voz = null;
 function cargarVoz(){
   const v = speechSynthesis.getVoices();
